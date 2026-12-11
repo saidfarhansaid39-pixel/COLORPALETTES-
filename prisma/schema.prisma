@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
+  email        String    @unique
+  passwordHash String?
+  googleId     String?   @unique
+  image        String?
+  bio          String?
+  createdAt    DateTime  @default(now())
+  palettes     Palette[]
+  likes        Like[]
+  collections  Collection[]
+
+  // Billing. "free" or "pro". Paddle is the source of truth; these fields
+  // are a local cache updated by the webhook in src/app/api/paddle/webhook.
+  plan                 String    @default("free")
+  billingCustomerId    String?   @unique
+  billingSubscriptionId String?  @unique
+  subscriptionStatus   String?
+  billingInterval      String?
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean   @default(false)
+}
+
+model Palette {
+  id            Int        @id @default(autoincrement())
+  slug          String
+  name          String
+  colors        String
+  colorCount    Int        @default(0)
+  colorBuckets  String     @default("")
+  colorFamilies String     @default("")
+  createdById   Int?
+  creator       User?      @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  likesCount    Int        @default(0)
+  viewsCount    Int        @default(0)
+  isPublished   Boolean    @default(true)
+  isFeatured    Boolean    @default(false)
+  featuredAt    DateTime?
+  createdAt     DateTime   @default(now())
+  tags          PaletteTag[]
+  likes         Like[]
+  collections   CollectionPalette[]
+
+  @@index([isPublished, colorCount, likesCount])
+  @@index([isPublished, colorCount])
+  @@index([isPublished, createdAt])
+  @@index([isPublished, likesCount])
+  @@index([isPublished, viewsCount])
+}
+
+model Tag {
+  id       Int          @id @default(autoincrement())
+  name     String
+  slug     String       @unique
+  palettes PaletteTag[]
+}
+
+model PaletteTag {
+  paletteId Int
+  tagId     Int
+  palette   Palette @relation(fields: [paletteId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([paletteId, tagId])
+  @@index([tagId])
+}
+
+model Like {
+  id        Int      @id @default(autoincrement())
+  paletteId Int
+  userId    Int?
+  sessionId String?
+  createdAt DateTime @default(now())
+  palette   Palette  @relation(fields: [paletteId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([paletteId, userId])
+  @@unique([paletteId, sessionId])
+}
+
+model Collection {
+  id        Int                @id @default(autoincrement())
+  userId    Int
+  name      String
+  slug      String
+  isPublic  Boolean            @default(true)
+  createdAt DateTime           @default(now())
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  palettes  CollectionPalette[]
+
+  @@unique([userId, slug])
+}
+
+model CollectionPalette {
+  collectionId Int
+  paletteId    Int
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  palette      Palette    @relation(fields: [paletteId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, paletteId])
+  @@index([paletteId])
+}
