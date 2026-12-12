@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
-import { LikeButton } from "@/components/like-button";
+import { LiveLikePanel } from "@/components/live-like-panel";
 
 export async function LikePanel({
   paletteId,
@@ -31,11 +31,11 @@ export async function LikePanel({
   }
 
   return (
-    <LikeButton
+    <LiveLikePanel
       paletteId={paletteId}
       initialCount={count}
       initialLiked={liked}
-      variant="detail"
+      realtimeUrl={process.env.NEON_REALTIME_URL ?? ""}
     />
   );
 }

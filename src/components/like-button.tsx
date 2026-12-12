@@ -1,22 +1,30 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { toggleLike } from "@/lib/actions";
 
 export function LikeButton({
   paletteId,
   initialCount,
   initialLiked,
+  liveCount,
   variant = "card",
 }: {
   paletteId: number;
   initialCount: number;
   initialLiked: boolean;
+  liveCount?: number;
   variant?: "card" | "detail";
 }) {
   const [liked, setLiked] = useState(initialLiked);
   const [count, setCount] = useState(initialCount);
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (typeof liveCount === "number" && !isPending) {
+      setCount(liveCount);
+    }
+  }, [liveCount, isPending]);
 
   function onClick() {
     if (isPending) return;

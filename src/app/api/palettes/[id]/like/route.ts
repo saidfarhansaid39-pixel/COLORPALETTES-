@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { updateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession, getVisitorId } from "@/lib/session";
 
@@ -31,7 +30,6 @@ export async function POST(_request: NextRequest, { params }: RouteContext) {
         data: { likesCount: { decrement: 1 } },
         select: { likesCount: true },
       });
-      updateTag("palettes");
       return NextResponse.json({ liked: false, count: Math.max(0, updated.likesCount) });
     }
 
@@ -41,7 +39,6 @@ export async function POST(_request: NextRequest, { params }: RouteContext) {
       data: { likesCount: { increment: 1 } },
       select: { likesCount: true },
     });
-    updateTag("palettes");
     return NextResponse.json({ liked: true, count: updated.likesCount });
   }
 
@@ -57,7 +54,6 @@ export async function POST(_request: NextRequest, { params }: RouteContext) {
       data: { likesCount: { decrement: 1 } },
       select: { likesCount: true },
     });
-    updateTag("palettes");
     return NextResponse.json({ liked: false, count: Math.max(0, updated.likesCount) });
   }
 
@@ -67,6 +63,5 @@ export async function POST(_request: NextRequest, { params }: RouteContext) {
     data: { likesCount: { increment: 1 } },
     select: { likesCount: true },
   });
-  updateTag("palettes");
   return NextResponse.json({ liked: true, count: updated.likesCount });
 }
