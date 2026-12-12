@@ -90,6 +90,25 @@ Additional changes:
 | Like API | 200 on like and unlike after the `updateTag` fix |
 | Test cleanup | No leftover test likes; palette 101 back at 4,820 |
 
+## Deployment state and tooling
+
+- Commit `d86fa89` is pushed to both `origin/seo-inspiration` and `origin/main`.
+- Neon resources were applied with `neon deploy --update-existing`; `neon env pull`
+  brought 15 service variables into `.env`.
+- The live `https://colorpalettes.site` currently responds as
+  `x-powered-by: PHP/8.3.37`, `platform: hostinger`; it is not serving this
+  Next.js app. There is no host config or Hostinger credential in the
+  repository/session, so the Next app could not be deployed there.
+- Neon CLI was updated from 9.3.2 to 9.15.5.
+- Seven Neon skills were installed at user level, with no project lock file.
+- The project-pinned Neon MCP server was added to
+  `C:\Users\store one\.config\opencode\opencode.jsonc`; the existing `qveris`
+  server was preserved. Config backup:
+  `opencode.jsonc.pre-neon-20261212-230414.bak`. Minted key id: `3638939`
+  (secret not printed or committed).
+- The local production server was stopped after verification. Start it with
+  `npx next start -p 3000`; port 3000 is free.
+
 ## Failures and blockers
 
 1. **AI Gateway completions are blocked by plan credits.** The model catalog is
@@ -97,9 +116,10 @@ Additional changes:
    `paid_plan_required`. A completion returns HTTP 503 with the upstream 403.
    Add prepaid credits at
    `https://console.neon.tech/app/org-lucky-surf-98218773/billing`, then retry.
-2. **Host environment variables are still missing.** The external host has no
-   `.env` and no configured variables. The app no longer falls back to SQLite,
-   so the host build and runtime require the values in `.env.example`
+2. **Host environment variables and the Next.js host deployment are still
+   missing.** The live domain is Hostinger PHP; this repo's Next app has no
+   configured host environment. The app no longer falls back to SQLite, so a
+   host build and runtime require the values in `.env.example`
    (especially `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `AUTH_SECRET`,
    `APP_URL`, the `NEON_*` values, `AWS_*`, and `NEON_AUTH_COOKIE_SECRET`).
 3. **Neon Auth login UI was not migrated.** Provisioning and the API route are
