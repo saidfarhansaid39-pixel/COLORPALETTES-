@@ -19,6 +19,7 @@ const MOBILE_LINKS = [
 ];
 
 const DISCOVER = [
+  { href: "/inspiration", label: "Inspiration" },
   { href: "/palettes", label: "List of colors" },
   { href: "/gradients", label: "Browse gradients" },
   { href: "/color-combination-generator", label: "Color combinations" },

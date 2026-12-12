@@ -34,6 +34,7 @@ export async function Footer() {
       title: "More",
       accent: "footer-accent-pink",
       links: [
+        { label: "Inspiration library", href: "/inspiration" },
         { label: "Trending palettes", href: "/trending" },
         { label: "Color palettes by industry", href: "/color-palettes" },
         { label: "Create a palette", href: "/create" },

@@ -11,6 +11,7 @@ import { COLOR_BUCKETS } from "@/lib/color";
 import { COLOR_FAMILIES, NAMED_COLORS, namedColorSlug } from "@/lib/named-colors";
 import { COMBO_SLUGS } from "@/lib/color-combos";
 import { STYLE_CONTENT, INDUSTRY_SLUGS, TOOL_CONTENT } from "@/lib/seo-data";
+import { VISUAL_PALETTE_CATEGORIES, getPublishedVisualPalettes } from "@/lib/visual-palettes";
 
 const SITEMAP_RECENT_LIMIT = 500;
 const SITEMAP_TOP_LIMIT = 200;
@@ -110,10 +111,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/create`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/pricing`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/about`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${SITE_URL}/inspiration`, changeFrequency: "weekly", priority: 0.8 },
   ];
+
+  const inspirationCategories: MetadataRoute.Sitemap = VISUAL_PALETTE_CATEGORIES.map((c) => ({
+    url: `${SITE_URL}/inspiration/${c.slug}`,
+    changeFrequency: "weekly",
+    priority: 0.8,
+  }));
+
+  const inspirationPalettes: MetadataRoute.Sitemap = getPublishedVisualPalettes().map((p) => ({
+    url: `${SITE_URL}/inspiration/palette/${p.slug}`,
+    lastModified: new Date(p.updatedAt),
+    changeFrequency: "monthly",
+    priority: 0.7,
+    images: p.images.map((img) => img.src),
+  }));
 
   return [
     ...staticPages,
+    ...inspirationCategories,
+    ...inspirationPalettes,
     ...tools,
     ...paletteBrowse,
     ...namedColors,
