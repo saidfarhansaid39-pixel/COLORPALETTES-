@@ -45,30 +45,50 @@ export default function ColorPalettesIndexPage() {
                 href={`/color-palettes/${i.slug}`}
                 className="card card-hover group overflow-hidden"
               >
-                <div className="flex h-12">
+                <div className="flex h-14">
                   {preview.map((r, idx) => (
-                    <div key={idx} className="flex-1 transition-transform group-hover:scale-y-110" style={{ background: `#${r.hex}` }} />
+                    <div key={idx} className="relative flex-1 transition-all duration-300 group-hover:flex-[1.15]" style={{ background: `#${r.hex}` }} />
                   ))}
                 </div>
                 <div className="p-5">
-                  <p className="text-base font-bold text-[var(--foreground)]">{i.title} palettes</p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">{i.tagline}</p>
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="text-base font-bold tracking-tight text-[var(--foreground)]">{i.title} palettes</p>
+                    <span className="mt-0.5 rounded-full border border-[var(--border)] bg-[var(--surface-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--muted)]">
+                      {preview.length} colors
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{i.tagline}</p>
+                  <div className="mt-4 flex items-center gap-2 text-xs font-semibold text-[var(--primary)]">
+                    <span>Explore palettes</span>
+                    <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
+                  </div>
                 </div>
               </Link>
             );
           })}
         </div>
 
-        <section aria-labelledby="faq-heading" className="mt-14 max-w-3xl">
-          <h2 id="faq-heading" className="mb-4 text-2xl font-bold tracking-tight text-[var(--foreground)]">
-            Frequently asked questions
-          </h2>
-          <div className="card divide-y divide-[var(--border)] overflow-hidden">
+        <section aria-labelledby="faq-heading" className="mt-14">
+          <div className="max-w-3xl">
+            <p className="section-label mb-2">FAQ</p>
+            <h2 id="faq-heading" className="text-2xl font-bold tracking-tight text-[var(--foreground)] sm:text-3xl">
+              Frequently asked questions
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              Quick answers about choosing industry color palettes and using them in real designs.
+            </p>
+          </div>
+          <div className="mt-6 grid gap-3 lg:grid-cols-2">
             {INDUSTRY_INDEX_SEO.faqs.map((faq, i) => (
-              <div key={i} className="px-5 py-4">
-                <h3 className="font-semibold text-[var(--foreground)]">{faq.q}</h3>
-                <p className="mt-1.5 text-base leading-relaxed text-[var(--muted)]">{faq.a}</p>
-              </div>
+              <details key={i} className="card group p-0 open:shadow-sm">
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-4 px-5 py-4 text-base font-semibold text-[var(--foreground)]">
+                  <span>{faq.q}</span>
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-soft)] text-xs text-[var(--muted)] transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <div className="border-t border-[var(--border)] px-5 py-4">
+                  <p className="text-sm leading-relaxed text-[var(--muted)] sm:text-base">{faq.a}</p>
+                </div>
+              </details>
             ))}
           </div>
         </section>

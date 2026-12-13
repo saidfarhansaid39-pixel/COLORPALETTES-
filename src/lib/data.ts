@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { normalizeHex } from "@/lib/color";
+import { normalizeHex, paletteQuality } from "@/lib/color";
 import type { ColorBucket } from "@/lib/color";
 import type { PeriodKey, SortKey } from "@/lib/site";
 import { industryRule } from "@/lib/industry-rules";
@@ -637,14 +637,20 @@ export const getIndustryPalettes = unstable_cache(
       const familyHits = families.filter((family) => familySet.has(family)).length;
       const bucketHits = buckets.filter((bucket) => bucketSet.has(bucket)).length;
       const popularity = Math.min(10, row.likesCount / 350);
+      const colors = row.colors.split(",").filter(Boolean);
+      const quality = paletteQuality(colors);
       return {
         row,
-        score: tagHits * 12 + familyHits * 5 + bucketHits * 3 + popularity,
+        qualityScore: quality.score,
+        score: tagHits * 12 + familyHits * 5 + bucketHits * 3 + popularity + quality.score / 20,
       };
     });
 
-    scored.sort((a, b) => b.score - a.score || b.row.likesCount - a.row.likesCount || b.row.id - a.row.id);
-    return scored.slice(0, limit).map(({ row }) => toPaletteDTO(row));
+    const usable = scored.filter((item) => item.qualityScore >= 25);
+    const ranked = (usable.length >= limit ? usable : scored).sort(
+      (a, b) => b.score - a.score || b.qualityScore - a.qualityScore || b.row.likesCount - a.row.likesCount || b.row.id - a.row.id,
+    );
+    return ranked.slice(0, limit).map(({ row }) => toPaletteDTO(row));
   },
   ["industry-palettes"],
   { revalidate: 86400, tags: ["palettes"] },

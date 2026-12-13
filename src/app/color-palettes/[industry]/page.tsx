@@ -64,7 +64,7 @@ export default async function IndustryPage(props: Props) {
   if (!content) notFound();
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <Suspense
         fallback={
           <div className="h-8 w-72 animate-pulse rounded bg-zinc-100 dark:bg-zinc-800" />
@@ -100,25 +100,68 @@ async function IndustryPageContent({
         ]}
       />
 
-      <PageHeader
-        eyebrow="Industry palette"
-        title={`${content.title} Color Palettes`}
-        description={
-          <>
-            <span className="font-semibold text-[var(--foreground)]">{content.tagline}</span>
-            <br />
-            {content.intro}
-          </>
-        }
-      />
-
-      <UiPreview content={content} />
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end">
+        <PageHeader
+          eyebrow="Industry palette"
+          title={`${content.title} Color Palettes`}
+          description={
+            <>
+              <span className="font-semibold text-[var(--foreground)]">{content.tagline}</span>
+              <br />
+              {content.intro}
+            </>
+          }
+          className="mb-0"
+        />
+        <div className="card overflow-hidden border-[var(--border)] p-2 shadow-sm">
+          <UiPreview content={content} framed={false} />
+          <div className="flex flex-wrap gap-2 px-2 pb-2 pt-3">
+            {content.roles.slice(0, 6).map((role) => (
+              <span
+                key={role.role}
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] text-[var(--muted)]"
+              >
+                <span
+                  className="h-3 w-3 rounded-full border border-black/10"
+                  style={{ background: `#${role.hex}` }}
+                />
+                <span className="font-medium text-[var(--foreground)]">{role.role}</span>
+                <span className="font-mono-codes text-[10px]">#{role.hex}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
 
       {content.body && content.body.length > 0 && (
-        <section className="prose-body mt-8 max-w-3xl">
-          {content.body.map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
+        <section className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+          <div className="prose-body max-w-none rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-7">
+            <p className="section-label mb-3">Why it works</p>
+            {content.body.map((p, i) => (
+              <p key={i} className={i === 0 ? "mt-0" : undefined}>{p}</p>
+            ))}
+          </div>
+          <div className="rounded-2xl border border-[var(--border)] bg-[linear-gradient(180deg,var(--surface),var(--surface-soft))] p-6">
+            <p className="section-label mb-3">Palette at a glance</p>
+            <h2 className="text-xl font-bold tracking-tight text-[var(--foreground)]">
+              Built for {content.title.toLowerCase()} brands
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              Use the primary for action, keep neutrals dominant, and reserve the accent for moments that need attention.
+            </p>
+            <div className="mt-5 space-y-3">
+              {content.roles.slice(0, 4).map((role) => (
+                <div key={role.role} className="flex items-center gap-3">
+                  <span className="h-10 w-10 shrink-0 rounded-xl border border-black/10 shadow-sm" style={{ background: `#${role.hex}` }} />
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[var(--foreground)]">{role.role}</p>
+                    <p className="truncate text-xs text-[var(--muted)]">{role.purpose}</p>
+                  </div>
+                  <span className="ml-auto font-mono-codes text-xs text-[var(--faint)]">#{role.hex}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
       )}
 
@@ -135,90 +178,124 @@ async function IndustryPageContent({
       )}
 
       {palettes.length > 0 && (
-        <section className="mt-12" aria-labelledby="industry-palettes-heading">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+        <section className="mt-14" aria-labelledby="industry-palettes-heading">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-soft)] px-5 py-5 sm:px-6">
             <div>
               <p className="section-label mb-2">Curated from the library</p>
-              <h2 id="industry-palettes-heading" className="text-2xl font-bold tracking-tight text-[var(--foreground)]">
+              <h2 id="industry-palettes-heading" className="text-2xl font-bold tracking-tight text-[var(--foreground)] sm:text-3xl">
                 {content.title} color palettes
               </h2>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
                 Real palettes selected from the ColorPalettes library based on tags, color families, and tones that fit {content.title.toLowerCase()} design.
               </p>
             </div>
+            <div className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)]">
+              {palettes.length} palettes
+            </div>
           </div>
           <PaletteGrid palettes={palettes} />
         </section>
       )}
 
-      <section className="mt-12" aria-labelledby="roles-heading">
-        <h2 id="roles-heading" className="mb-4 text-2xl font-bold tracking-tight text-[var(--foreground)]">
-          The {content.title} color system
-        </h2>
-        <div className="card overflow-hidden">
-          <table className="w-full text-left text-base">
-            <thead className="border-b border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950">
-              <tr>
-                <th className="px-4 py-2.5 font-semibold text-[var(--muted)]">Role</th>
-                <th className="px-4 py-2.5 font-semibold text-[var(--muted)]">Color</th>
-                <th className="px-4 py-2.5 font-semibold text-[var(--muted)]">HEX</th>
-                <th className="px-4 py-2.5 font-semibold text-[var(--muted)]">Purpose</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-              {content.roles.map((r) => (
-                <tr key={r.role}>
-                  <td className="px-4 py-2.5 font-semibold text-[var(--foreground)]">{r.role}</td>
-                  <td className="px-4 py-2.5">
-                    <span
-                      className="inline-block h-6 w-10 rounded-md border border-zinc-200 dark:border-zinc-700"
-                      style={{ background: `#${r.hex}` }}
-                    />
-                  </td>
-                  <td className="px-4 py-2.5 font-mono text-xs text-zinc-600 dark:text-zinc-300">#{r.hex}</td>
-                  <td className="px-4 py-2.5 text-zinc-600 dark:text-zinc-300">{r.purpose}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <section className="mt-14" aria-labelledby="roles-heading">
+        <div className="mb-6 max-w-3xl">
+          <p className="section-label mb-2">Color system</p>
+          <h2 id="roles-heading" className="text-2xl font-bold tracking-tight text-[var(--foreground)] sm:text-3xl">
+            The {content.title.toLowerCase()} color system
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+            Each color has a job. Use this system to keep {content.title.toLowerCase()} interfaces consistent, readable, and easy to scale.
+          </p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {content.roles.map((r) => (
+            <div key={r.role} className="card group overflow-hidden">
+              <div className="flex items-center gap-3 border-b border-[var(--border)] p-4">
+                <span
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-black/10 text-[10px] font-bold shadow-sm"
+                  style={{ background: `#${r.hex}`, color: textContrast(r.hex) }}
+                >
+                  Aa
+                </span>
+                <div className="min-w-0">
+                  <p className="font-semibold text-[var(--foreground)]">{r.role}</p>
+                  <p className="font-mono-codes text-xs text-[var(--muted)]">#{r.hex}</p>
+                </div>
+              </div>
+              <p className="p-4 text-sm leading-relaxed text-[var(--muted)]">{r.purpose}</p>
+            </div>
+          ))}
         </div>
       </section>
 
-      <section className="mt-10" aria-labelledby="rationale-heading">
-        <h2 id="rationale-heading" className="mb-4 text-2xl font-bold tracking-tight text-[var(--foreground)]">
-          Why this {content.title.toLowerCase()} palette works
-        </h2>
-        <ul className="space-y-2">
+      <section className="mt-14 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" aria-labelledby="rationale-heading">
+        <div>
+          <p className="section-label mb-2">Design rationale</p>
+          <h2 id="rationale-heading" className="text-2xl font-bold tracking-tight text-[var(--foreground)] sm:text-3xl">
+            Why this {content.title.toLowerCase()} palette works
+          </h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--muted)]">
+            Practical color decisions that make the palette usable in real interfaces, branding, and marketing.
+          </p>
+        </div>
+        <div className="grid gap-3">
           {content.rationale.map((r, i) => (
-            <li key={i} className="flex gap-3 text-base leading-relaxed text-[var(--muted)]">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--primary-soft)] text-xs font-bold text-[var(--primary)]">
+            <div key={i} className="card flex gap-4 p-4 sm:p-5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-sm font-bold text-[var(--primary)]">
                 {i + 1}
               </span>
-              <span>{r}</span>
-            </li>
+              <p className="text-sm leading-relaxed text-[var(--muted)] sm:text-base">{r}</p>
+            </div>
           ))}
-        </ul>
-      </section>
-
-      <section className="mt-10" aria-labelledby="accessibility-heading">
-        <h2 id="accessibility-heading" className="mb-4 text-2xl font-bold tracking-tight text-[var(--foreground)]">
-          Accessibility of this palette
-        </h2>
-        <div className="card p-5 text-base leading-relaxed text-[var(--muted)]">
-          {content.accessibility}
         </div>
       </section>
 
-      <section className="mt-10" aria-labelledby="industry-faq-heading">
-        <h2 id="industry-faq-heading" className="mb-4 text-2xl font-bold tracking-tight text-[var(--foreground)]">
-          {content.title} color palette FAQs
-        </h2>
-        <div className="card divide-y divide-[var(--border)] overflow-hidden">
-          {content.faqs.map((f) => (
-            <div key={f.q} className="p-5">
-              <h3 className="text-base font-semibold text-[var(--foreground)]">{f.q}</h3>
-              <p className="mt-2 text-base leading-relaxed text-[var(--muted)]">{f.a}</p>
+      <section className="mt-14" aria-labelledby="accessibility-heading">
+        <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+          <div className="border-b border-[var(--border)] bg-[linear-gradient(135deg,var(--primary-soft),transparent_55%)] px-5 py-5 sm:px-6">
+            <p className="section-label mb-2">Accessibility</p>
+            <h2 id="accessibility-heading" className="text-2xl font-bold tracking-tight text-[var(--foreground)] sm:text-3xl">
+              Accessibility of this palette
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
+              Check contrast before using light text on color, and keep important actions visually clear.
+            </p>
+          </div>
+          <div className="grid gap-6 px-5 py-5 sm:px-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+            <p className="text-sm leading-relaxed text-[var(--muted)] sm:text-base">{content.accessibility}</p>
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] p-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--faint)]">Quick checks</p>
+              <ul className="mt-3 space-y-2 text-sm text-[var(--muted)]">
+                <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 rounded-full bg-[var(--primary)]" />Use dark text on light surfaces for body copy.</li>
+                <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 rounded-full bg-[var(--primary)]" />Reserve pale accents for backgrounds, not small text.</li>
+                <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 rounded-full bg-[var(--primary)]" />Test buttons and links in both light and dark contexts.</li>
+              </ul>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-14" aria-labelledby="industry-faq-heading">
+        <div className="mb-6 max-w-3xl">
+          <p className="section-label mb-2">FAQ</p>
+          <h2 id="industry-faq-heading" className="text-2xl font-bold tracking-tight text-[var(--foreground)] sm:text-3xl">
+            {content.title} color palette FAQs
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+            Common questions about using {content.title.toLowerCase()} colors in branding, websites, and UI.
+          </p>
+        </div>
+        <div className="grid gap-3 lg:grid-cols-2">
+          {content.faqs.map((f) => (
+            <details key={f.q} className="card group p-0 open:shadow-sm">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-4 px-5 py-4 text-base font-semibold text-[var(--foreground)]">
+                <span>{f.q}</span>
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-soft)] text-xs text-[var(--muted)] transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <div className="border-t border-[var(--border)] px-5 py-4">
+                <p className="text-sm leading-relaxed text-[var(--muted)] sm:text-base">{f.a}</p>
+              </div>
+            </details>
           ))}
         </div>
       </section>
@@ -276,7 +353,7 @@ async function IndustryPageContent({
   );
 }
 
-function UiPreview({ content }: { content: IndustryContent }) {
+function UiPreview({ content, framed = true }: { content: IndustryContent; framed?: boolean }) {
   const role = (name: string) => content.roles.find((r) => r.role === name)?.hex ?? "2563EB";
   const primary = role("Primary");
   const bg = role("Background");
@@ -286,16 +363,16 @@ function UiPreview({ content }: { content: IndustryContent }) {
 
   return (
     <div
-      className="rounded-2xl border border-zinc-200 p-6 dark:border-zinc-700"
+      className={framed ? "rounded-2xl border border-zinc-200 p-6 dark:border-zinc-700" : "rounded-xl p-5 sm:p-6"}
       style={{ background: `#${bg}` }}
     >
       <div
-        className="rounded-xl border border-black/5 p-5"
+        className="rounded-xl border border-black/5 p-5 shadow-sm"
         style={{ background: `#${surface}` }}
       >
         <div className="flex flex-wrap items-center gap-3">
           <span
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-xs font-black"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-xs font-black shadow-sm"
             style={{ background: `#${primary}`, color: textContrast(primary) }}
           >
             {content.title.slice(0, 1)}
@@ -310,27 +387,23 @@ function UiPreview({ content }: { content: IndustryContent }) {
           </div>
           <button
             type="button"
-            className="ml-auto rounded-lg px-4 py-2 text-xs font-semibold"
+            className="ml-auto rounded-lg px-4 py-2 text-xs font-semibold shadow-sm"
             style={{ background: `#${primary}`, color: textContrast(primary) }}
           >
             Primary CTA
           </button>
         </div>
-        <div className="mt-4 space-y-2">
+        <div className="mt-5 space-y-2.5">
           <div className="h-2.5 rounded-full" style={{ background: `#${primary}` }} />
           <div className="h-2.5 w-2/3 rounded-full" style={{ background: `#${muted}` }} />
           <div className="h-2.5 w-1/2 rounded-full" style={{ background: `#${muted}` }} />
         </div>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {content.roles.slice(0, 5).map((r) => (
-            <span
-              key={r.role}
-              className="rounded-full px-2.5 py-1 text-[10px] font-semibold"
-              style={{ background: `#${r.hex}`, color: textContrast(r.hex) }}
-              title={r.purpose}
-            >
-              #{r.hex}
-            </span>
+        <div className="mt-5 grid grid-cols-3 gap-2">
+          {content.roles.slice(0, 3).map((r) => (
+            <div key={r.role} className="rounded-lg border border-black/5 p-2.5" style={{ background: `#${bg}` }}>
+              <div className="h-8 rounded-md" style={{ background: `#${r.hex}` }} />
+              <p className="mt-2 text-[10px] font-semibold" style={{ color: `#${text}` }}>{r.role}</p>
+            </div>
           ))}
         </div>
       </div>

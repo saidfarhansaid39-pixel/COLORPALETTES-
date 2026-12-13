@@ -221,23 +221,31 @@ export default function HomePage(props: PageProps<"/">) {
           </Link>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {RESOURCES.map((r) => (
-            <Link
-              key={r.href}
-              href={r.href}
-              className="card card-hover flex flex-col p-6"
-            >
-              <h3 className="text-lg font-semibold tracking-tight text-[var(--foreground)]">
-                {r.title}
-              </h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-[var(--muted)]">
-                {r.text}
-              </p>
-              <span className="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--faint)]">
-                {r.cta} →
-              </span>
-            </Link>
-          ))}
+          {RESOURCES.map((r, i) => {
+            const colors = ["#2563EB", "#EC4899", "#F59E0B", "#10B981", "#8B5CF6", "#EF4444"];
+            const color = colors[i % colors.length];
+            return (
+              <Link
+                key={r.href}
+                href={r.href}
+                className="card card-hover group relative flex flex-col overflow-hidden p-6"
+              >
+                <div className="absolute inset-x-0 top-0 h-1" style={{ background: `linear-gradient(90deg, ${color}, transparent)` }} />
+                <span className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold text-white shadow-sm" style={{ backgroundColor: color }}>
+                  {r.title.slice(0, 1)}
+                </span>
+                <h3 className="text-lg font-semibold tracking-tight text-[var(--foreground)]">
+                  {r.title}
+                </h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-[var(--muted)]">
+                  {r.text}
+                </p>
+                <span className="mt-5 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color }}>
+                  {r.cta} <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
@@ -246,7 +254,9 @@ export default function HomePage(props: PageProps<"/">) {
         aria-labelledby="search-heading"
         className="mx-auto max-w-[1400px] px-4 py-14 sm:px-6"
       >
-        <div className="card px-6 py-10 sm:px-10">
+        <div className="card relative overflow-hidden px-6 py-10 sm:px-10">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[radial-gradient(circle_at_center,rgba(236,72,153,0.18),transparent_68%)]" aria-hidden />
+          <div className="pointer-events-none absolute bottom-0 right-1/4 h-40 w-40 rounded-full bg-[radial-gradient(circle_at_center,rgba(37,99,235,0.14),transparent_70%)]" aria-hidden />
           <div className="mb-6 max-w-2xl">
             <p className="section-label mb-2">Palette finder</p>
             <h2 id="search-heading" className="section-title">
