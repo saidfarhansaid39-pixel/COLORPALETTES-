@@ -1,4 +1,5 @@
 import type { ColorFamily } from "@/lib/named-colors";
+import { EXTRA_INDUSTRY_CONTENT } from "@/lib/industry-content-extra";
 
 /* ------------------------------------------------------------------ */
 /* Color family content — keyed by ColorFamily                         */
@@ -823,7 +824,7 @@ export type IndustryContent = {
   faqs: { q: string; a: string }[];
 };
 
-export const INDUSTRY_CONTENT: Record<string, IndustryContent> = {
+const BASE_INDUSTRY_CONTENT: Record<string, IndustryContent> = {
   website: {
     title: "Website",
     tagline: "General web design color palettes that convert",
@@ -1292,6 +1293,11 @@ export const INDUSTRY_CONTENT: Record<string, IndustryContent> = {
       { q: "How do I make a gaming site readable?", a: "Use neons for accents and headings; set body copy in light grey on dark. Never set body text in neon." },
     ],
   },
+};
+
+export const INDUSTRY_CONTENT: Record<string, IndustryContent> = {
+  ...BASE_INDUSTRY_CONTENT,
+  ...EXTRA_INDUSTRY_CONTENT,
 };
 
 export function industryContent(slug: string): IndustryContent | null {

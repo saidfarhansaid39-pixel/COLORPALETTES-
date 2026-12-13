@@ -4,10 +4,14 @@ import type { Metadata } from "next";
 import { industryContent, INDUSTRY_SLUGS } from "@/lib/seo-data";
 import type { IndustryContent } from "@/lib/seo-data";
 import { textContrast } from "@/lib/color";
-import { breadcrumbJsonLd, faqJsonLd, collectionPageJsonLd } from "@/lib/seo";
+import { getIndustryPalettes } from "@/lib/data";
+import { industryRule } from "@/lib/industry-rules";
+import { breadcrumbJsonLd, faqJsonLd, collectionPageJsonLd, itemListJsonLd } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { IndustryLinks, RelatedTools } from "@/components/related-links";
 import { PageHeader } from "@/components/page-header";
+import { DesignPreview } from "@/components/design-preview";
+import { PaletteGrid } from "@/components/palette-grid";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 type Props = PageProps<"/color-palettes/[industry]">;
@@ -20,7 +24,7 @@ export function generateMetadata({ params }: Props): Promise<Metadata> {
   return Promise.resolve(params).then(({ industry }) => {
     const content = industryContent(industry);
     if (!content) return {};
-    const title = `${content.title} Color Palettes — ${content.tagline}`;
+    const title = `${content.title} Color Palettes – ${content.tagline}`;
     const url = `${SITE_URL}/color-palettes/${industry}`;
     const ogImage = `${SITE_URL}/opengraph-image`;
 
@@ -79,6 +83,14 @@ async function IndustryPageContent({
   content: IndustryContent;
   industry: string;
 }) {
+  const palettes = await getIndustryPalettes(industry, 12);
+  const previewPalettes = palettes.map((palette) => ({
+    name: palette.name,
+    colors: palette.colors,
+    href: `/palette/${palette.id}-${palette.slug}`,
+  }));
+  const rule = industryRule(industry);
+
   return (
     <>
       <Breadcrumbs
@@ -107,6 +119,35 @@ async function IndustryPageContent({
           {content.body.map((p, i) => (
             <p key={i}>{p}</p>
           ))}
+        </section>
+      )}
+
+      {previewPalettes.length > 0 && (
+        <DesignPreview
+          name={`${content.title} palette`}
+          colors={previewPalettes[0].colors}
+          href={previewPalettes[0].href}
+          palettes={previewPalettes}
+          defaultTemplate={rule?.template}
+          heading={`See ${content.title.toLowerCase()} palettes in real design`}
+          description={`Preview curated ${content.title.toLowerCase()} palettes in realistic website and branding contexts. Switch templates, change light or dark mode, select a palette, and copy the exact hex codes.`}
+        />
+      )}
+
+      {palettes.length > 0 && (
+        <section className="mt-12" aria-labelledby="industry-palettes-heading">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="section-label mb-2">Curated from the library</p>
+              <h2 id="industry-palettes-heading" className="text-2xl font-bold tracking-tight text-[var(--foreground)]">
+                {content.title} color palettes
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
+                Real palettes selected from the ColorPalettes library based on tags, color families, and tones that fit {content.title.toLowerCase()} design.
+              </p>
+            </div>
+          </div>
+          <PaletteGrid palettes={palettes} />
         </section>
       )}
 
@@ -206,13 +247,28 @@ async function IndustryPageContent({
               description: content.tagline,
               url: `/color-palettes/${industry}`,
               items: content.roles.map((r) => ({
-                name: `${r.role} — #${r.hex}`,
+                name: `${r.role} – #${r.hex}`,
                 url: `/color-palettes/${industry}#role-${r.role.toLowerCase().replace(/\s+/g, "-")}`,
               })),
             }),
           ),
         }}
       />
+      {previewPalettes.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(
+              itemListJsonLd(
+                previewPalettes.map((palette) => ({
+                  name: palette.name,
+                  url: palette.href ?? `/color-palettes/${industry}`,
+                })),
+              ),
+            ),
+          }}
+        />
+      )}
 
       <IndustryLinks />
       <RelatedTools />

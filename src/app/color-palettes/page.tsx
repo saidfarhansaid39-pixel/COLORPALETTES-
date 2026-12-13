@@ -93,7 +93,7 @@ export default function ColorPalettesIndexPage() {
           __html: JSON.stringify(
             collectionPageJsonLd({
               name: "Industry color palettes",
-              description: "Curated hex color palettes for 13 industries",
+              description: `Curated hex color palettes for ${industries.length} industries`,
               url: "/color-palettes",
               items: industries.map((i) => ({
                 name: `${i.title} color palettes`,

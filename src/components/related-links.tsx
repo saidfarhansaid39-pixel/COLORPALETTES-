@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TOOLS, toolUrl } from "@/lib/tools";
+import { INDUSTRY_SLUGS, industryContent } from "@/lib/seo-data";
 
 export function RelatedTools({ exclude }: { exclude?: string }) {
   const tools = TOOLS.filter((t) => t.slug !== exclude).slice(0, 5);
@@ -89,21 +90,11 @@ export function StyleLinks() {
 }
 
 export function IndustryLinks() {
-  const industries = [
-    { name: "Website", url: "/color-palettes/website" },
-    { name: "SaaS", url: "/color-palettes/saas" },
-    { name: "Startup", url: "/color-palettes/startup" },
-    { name: "Ecommerce", url: "/color-palettes/ecommerce" },
-    { name: "Hotel", url: "/color-palettes/hotel" },
-    { name: "Restaurant", url: "/color-palettes/restaurant" },
-    { name: "Real Estate", url: "/color-palettes/real-estate" },
-    { name: "Fashion", url: "/color-palettes/fashion" },
-    { name: "Beauty", url: "/color-palettes/beauty" },
-    { name: "Finance", url: "/color-palettes/finance" },
-    { name: "Healthcare", url: "/color-palettes/healthcare" },
-    { name: "Technology", url: "/color-palettes/technology" },
-    { name: "Gaming", url: "/color-palettes/gaming" },
-  ];
+  const industries = INDUSTRY_SLUGS.map((slug) => ({
+    name: industryContent(slug)?.title ?? slug,
+    url: `/color-palettes/${slug}`,
+  }));
+
   return (
     <section aria-labelledby="industry-heading" className="mt-12">
       <h2 id="industry-heading" className="mb-4 text-lg font-semibold tracking-tight text-[var(--foreground)]">

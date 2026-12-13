@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { normalizeHex } from "@/lib/color";
 import type { ColorBucket } from "@/lib/color";
 import type { PeriodKey, SortKey } from "@/lib/site";
+import { industryRule } from "@/lib/industry-rules";
 
 const PALETTE_INCLUDE = {
   creator: { select: { username: true } },
@@ -593,4 +594,58 @@ export const getAllUsernames = unstable_cache(
   },
   ["all-usernames"],
   { revalidate: 3600, tags: ["palettes"] },
+);
+
+export const getIndustryPalettes = unstable_cache(
+  async (industry: string, limit = 12): Promise<PaletteDTO[]> => {
+    const rule = industryRule(industry);
+    if (!rule) return [];
+
+    const take = Math.max(48, limit * 5);
+    const orConditions: Prisma.PaletteWhereInput[] = [
+      ...(rule.tags.length > 0
+        ? [{ tags: { some: { tag: { slug: { in: rule.tags } } } } }]
+        : []),
+      ...rule.families.map((family) => ({ colorFamilies: { contains: family } })),
+      ...rule.buckets.map((bucket) => ({ colorBuckets: { contains: bucket } })),
+    ];
+
+    const where: Prisma.PaletteWhereInput = {
+      isPublished: true,
+      colorCount: { gte: rule.minColorCount, lte: rule.maxColorCount },
+      ...(orConditions.length > 0 ? { OR: orConditions } : {}),
+    };
+
+    const rows = await prisma.palette.findMany({
+      where,
+      include: PALETTE_INCLUDE,
+      orderBy: [{ likesCount: "desc" }, { id: "desc" }],
+      take,
+    });
+
+    if (rows.length === 0) return [];
+
+    const tagSet = new Set(rule.tags);
+    const familySet = new Set(rule.families);
+    const bucketSet = new Set(rule.buckets);
+
+    const scored = rows.map((row) => {
+      const tags = row.tags.map((entry) => entry.tag.slug);
+      const families = row.colorFamilies.split(",").map((item) => item.trim()).filter(Boolean);
+      const buckets = row.colorBuckets.split(",").map((item) => item.trim()).filter(Boolean);
+      const tagHits = tags.filter((tag) => tagSet.has(tag)).length;
+      const familyHits = families.filter((family) => familySet.has(family)).length;
+      const bucketHits = buckets.filter((bucket) => bucketSet.has(bucket)).length;
+      const popularity = Math.min(10, row.likesCount / 350);
+      return {
+        row,
+        score: tagHits * 12 + familyHits * 5 + bucketHits * 3 + popularity,
+      };
+    });
+
+    scored.sort((a, b) => b.score - a.score || b.row.likesCount - a.row.likesCount || b.row.id - a.row.id);
+    return scored.slice(0, limit).map(({ row }) => toPaletteDTO(row));
+  },
+  ["industry-palettes"],
+  { revalidate: 86400, tags: ["palettes"] },
 );
