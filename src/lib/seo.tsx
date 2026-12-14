@@ -12,7 +12,7 @@ export function tagMetadata(tag: TagDTO): Metadata {
   const primaryKeyword = tag.name.toLowerCase();
   const secondaryKeywords = ["color palettes", "hex codes", "color schemes", "ui design"];
   const title = `${tag.name} Color Palettes — Curated ${tag.name} Hex Code Combinations`;
-  const description = `Browse ${tag.paletteCount} curated ${primaryKeyword} color palettes with hex, RGB and CSS codes. Find the perfect ${primaryKeyword} color scheme for your next design project. ${secondaryKeywords.join(" ")}. Explore hand-picked ${primaryKeyword} hex code combinations for UI design, branding, illustration and web projects.`;
+  const description = `Browse ${tag.paletteCount} curated ${primaryKeyword} color palettes with hex, RGB and CSS codes. Find the perfect ${primaryKeyword} color scheme for your next design project. ${secondaryKeywords.join(', ')}. Explore hand-picked ${primaryKeyword} hex code combinations for UI design, branding, illustration and web projects.`;
   const url = `${SITE_URL}/palettes/${tag.slug}`;
 
   return {
@@ -47,8 +47,8 @@ export function tagMetadata(tag: TagDTO): Metadata {
 export function paletteMetadata(palette: PaletteDTO): Metadata {
   const hexes = palette.colors.map((c) => `#${c}`).join(", ");
   const primaryKeyword = palette.tags?.[0]?.name.toLowerCase() ?? "color palette";
-  const title = `${palette.name} Color Palette — Hex, RGB & CSS Codes`;
-  const description = `Discover the "${palette.name}" color palette: ${hexes}. Browse hex, RGB, HSL and CMYK values, download as PNG or SVG, and copy CSS code for your design projects. ${primaryKeyword} color schemes for UI design, branding, illustration and web projects.`;
+  const title = `${palette.name} Color Palette — Hex, RGB — CSS Codes`;
+  const description = `Discover the "${palette.name} — color palette: ${hexes}. Browse hex, RGB, HSL and CMYK values, download as PNG or SVG, and copy CSS code for your design projects. ${primaryKeyword} color schemes for UI design, branding, illustration and web projects.`;
   const url = `${SITE_URL}/palette/${palette.id}-${palette.slug}`;
   const ogImage = `${url}/opengraph-image`;
 

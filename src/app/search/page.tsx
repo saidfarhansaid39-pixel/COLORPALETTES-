@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { searchPalettes } from "@/lib/data";
-import { SITE_NAME } from "@/lib/site";
 import { PaletteGrid } from "@/components/palette-grid";
 import { PaletteGridSkeleton } from "@/components/skeleton";
 import { PageHeader } from "@/components/page-header";

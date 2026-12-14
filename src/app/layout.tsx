@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
   title: {
-    default: `Color Palettes — The Ultimate Color Palettes Generator`,
+    default: `Color Palettes ? The Ultimate Color Palettes Generator`,
     template: `%s | Color Palettes`,
   },
   description: SITE_DESCRIPTION,

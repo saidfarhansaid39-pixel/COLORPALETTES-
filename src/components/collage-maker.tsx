@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 
 export function CollageMaker() {
-  const [palettes, setPalettes] = useState<Array<{ name: string; hex: string }>>([
+  const [palettes] = useState<Array<{ name: string; hex: string }>>([
     { name: "Palette 1", hex: "#FF5733" },
     { name: "Palette 2", hex: "#33C1FF" },
     { name: "Palette 3", hex: "#85FF33" },

@@ -116,7 +116,7 @@ async function ProfileContent({ searchParams }: Props) {
             ) : null}
           </div>
           <p className="mt-1 text-base text-[var(--muted)]">
-            {user.email} · member since {asDate(user.createdAt).toLocaleDateString()}
+            {user.email} ? member since {asDate(user.createdAt).toLocaleDateString()}
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -172,7 +172,7 @@ async function ProfileContent({ searchParams }: Props) {
           <p className="text-base text-[var(--muted)]">
             You haven&apos;t published any palettes yet.{" "}
             <Link href="/create" className="font-medium text-[var(--primary)] underline">
-              Create your first one →
+              Create your first one ?
             </Link>
           </p>
         )}

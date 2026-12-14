@@ -20,6 +20,7 @@ export const metadata: Metadata = {
   title: `Create a Palette`,
   description:
     "Build and publish your own color palette with hex codes on Color Palettes.",
+  alternates: { canonical: "/create" },
 };
 
 export default function CreatePage({ searchParams }: Props) {

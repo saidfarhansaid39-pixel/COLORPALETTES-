@@ -5,7 +5,7 @@ import Link from "next/link";
 
 export function FontGenerator() {
   const [color, setColor] = useState<string>("#3B82F6");
-  const [fontSuggestions, setFontSuggestions] = useState<string[]>([
+  const [fontSuggestions] = useState<string[]>([
     "Inter",
     "Roboto",
     "Open Sans",
@@ -13,7 +13,7 @@ export function FontGenerator() {
   ]);
   const [selectedFont, setSelectedFont] = useState("");
 
-  const generateFontPairs = () => {
+  const _generateFontPairs = () => {
     // Mock font pairing logic
     setSelectedFont(fontSuggestions[Math.floor(Math.random() * fontSuggestions.length)]);
   };
