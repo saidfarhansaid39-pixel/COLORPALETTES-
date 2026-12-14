@@ -16,6 +16,12 @@ import { VISUAL_PALETTE_CATEGORIES, getPublishedVisualPalettes } from "@/lib/vis
 const SITEMAP_RECENT_LIMIT = 500;
 const SITEMAP_TOP_LIMIT = 200;
 
+// Next.js sitemap serializer interpolates values into XML without escaping.
+// Escape bare ampersands so URLs with query params (e.g. Unsplash images) remain valid XML.
+function xmlSafeUrl(url: string): string {
+  return url.replace(/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-fA-F]+;)/g, "&amp;");
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [recentPalettes, topPalettes, tagSlugs, publicCollections, usernames] =
     await Promise.all([
@@ -125,7 +131,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: new Date(p.updatedAt),
     changeFrequency: "monthly",
     priority: 0.7,
-    images: p.images.map((img) => img.src),
+    images: p.images.map((img) => xmlSafeUrl(img.src)),
   }));
 
   return [
