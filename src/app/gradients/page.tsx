@@ -1,13 +1,33 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
-import { ColorFamilyLinks } from "@/components/related-links";
+import { ColorFamilyLinks, RelatedTools } from "@/components/related-links";
 import { PageHeader } from "@/components/page-header";
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { JsonLd, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
+
+const faqs = [
+  { q: "How do I use these CSS gradients?", a: "Copy the CSS background value from a gradient card and paste it into your stylesheet. You can adjust the angle or color stops to fit your design." },
+  { q: "Are these gradients free to use?", a: "Yes. The gradient color combinations and CSS values on this page are free to use in personal and commercial projects." },
+  { q: "What is a CSS linear gradient?", a: "A linear gradient transitions colors along a straight line. In CSS, you set a direction (such as 135deg) and two or more color stops." },
+];
 
 export const metadata: Metadata = {
-  title: `Free Gradient Browser — Beautiful CSS Gradients`,
-  description: `Browse hundreds of beautiful CSS gradients sorted by color, style and mood. Copy ready-to-use CSS code for linear, radial and conic gradients.`,
+  title: "Free Gradient Browser ? Beautiful CSS Gradients",
+  description: "Browse curated CSS gradients sorted by color and mood. Copy ready-to-use linear-gradient CSS for your website, app, or design project.",
   alternates: { canonical: `${SITE_URL}/gradients` },
+  openGraph: {
+    title: "Free Gradient Browser ? Beautiful CSS Gradients",
+    description: "Browse curated CSS gradients sorted by color and mood. Copy ready-to-use CSS code.",
+    url: `${SITE_URL}/gradients`,
+    siteName: SITE_NAME,
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Free Gradient Browser ? Beautiful CSS Gradients",
+    description: "Browse curated CSS gradients sorted by color and mood. Copy ready-to-use CSS code.",
+  },
 };
 
 const CATEGORIES = [
@@ -73,7 +93,7 @@ function GradientCard({ from, to, label }: { from: string; to: string; label: st
       <div className="p-4">
         <p className="text-sm font-semibold text-[var(--foreground)]">{label}</p>
         <p className="mt-1 font-mono-codes text-[11px] text-[var(--muted)]">
-          #{from} → #{to}
+          #{from} ? #{to}
         </p>
       </div>
     </div>
@@ -83,41 +103,48 @@ function GradientCard({ from, to, label }: { from: string; to: string; label: st
 export default function GradientsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <JsonLd data={breadcrumbJsonLd([{ name: "Gradients", href: "/gradients" }])} />
+      <JsonLd data={faqJsonLd(faqs)} />
+      <Breadcrumbs items={[{ name: "Gradients", href: "/gradients" }]} />
       <PageHeader
         eyebrow="Gradient library"
         title="Beautiful CSS Gradients"
-        description="Browse hundreds of hand-crafted gradients sorted by color and mood. Each gradient includes ready-to-use CSS code — just copy and paste into your project."
+        description="Browse curated gradients sorted by color and mood. Each gradient includes ready-to-use CSS code ? copy and paste it into your project."
       />
 
-      <div className="space-y-10">
-        {CATEGORIES.map((cat) => (
-          <section key={cat.name}>
-            <h2 className="mb-4 flex items-center gap-3 text-xl font-bold tracking-tight text-[var(--foreground)]">
-              <span className="rainbow-bar" aria-hidden />
-              {cat.name} gradients
-            </h2>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {cat.gradients.map((g) => (
-                <GradientCard key={g.label} {...g} />
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
+      {CATEGORIES.map((cat) => (
+        <section key={cat.name} className="mb-12">
+          <h2 className="mb-4 font-display text-2xl font-bold tracking-tight text-[var(--foreground)]">{cat.name} gradients</h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {cat.gradients.map((g) => (
+              <GradientCard key={g.label} {...g} />
+            ))}
+          </div>
+        </section>
+      ))}
 
-      <div className="mt-12 rounded-2xl border border-[var(--border)] bg-[var(--surface-soft)] p-6 sm:p-8">
-        <h2 className="text-2xl font-bold tracking-tight text-[var(--foreground)]">
-          Create your own gradient
-        </h2>
-        <p className="mt-2 max-w-2xl text-base leading-relaxed text-[var(--muted)]">
-          Use our gradient generator to create custom linear, radial and conic gradients with full control over colors, direction and stops.
+      <div className="card mt-8 overflow-hidden px-6 py-6">
+        <p className="text-base text-[var(--muted)]">
+          Want to create a custom gradient?{" "}
+          <Link href="/gradient-generator" className="font-medium text-[var(--foreground)] underline underline-offset-2 hover:text-[var(--link-hover)]">
+            Use the gradient generator ?
+          </Link>
         </p>
-        <Link href="/gradient-generator" className="btn btn-primary mt-5">
-          Open gradient generator
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </Link>
       </div>
 
+      <section className="mt-12 max-w-3xl" aria-labelledby="gradients-faq">
+        <h2 id="gradients-faq" className="mb-4 font-display text-2xl font-bold tracking-tight text-[var(--foreground)]">Frequently asked questions</h2>
+        <div className="card divide-y divide-[var(--border)] overflow-hidden">
+          {faqs.map((f) => (
+            <div key={f.q} className="p-5">
+              <h3 className="text-base font-semibold text-[var(--foreground)]">{f.q}</h3>
+              <p className="mt-2 text-base leading-relaxed text-[var(--muted)]">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <RelatedTools exclude="gradient-generator" />
       <ColorFamilyLinks />
     </div>
   );

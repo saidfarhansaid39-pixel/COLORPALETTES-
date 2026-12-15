@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
-import { SITE_NAME } from "@/lib/site";
 import { CreatePaletteForm } from "@/components/create-palette-form";
 import {
   breadcrumbJsonLd,

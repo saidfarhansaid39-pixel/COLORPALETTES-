@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getHexPalettes } from "@/lib/data";
@@ -62,6 +62,7 @@ export default async function HexColorPage(props: Props) {
   const { hex } = await props.params;
   const normalized = normalizeHex(hex);
   if (!normalized) notFound();
+  if (hex !== normalized) redirect(`/color/hex/${normalized}`);
 
   return (
     <PaletteLayout>
